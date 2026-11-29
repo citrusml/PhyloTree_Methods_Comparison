@@ -33,20 +33,22 @@ export NXF_OPTS="-Xms2g -Xmx12g"
 run_large_taxa() {
     local n_taxa="$1"
     local chunk="$2"
-    local outdir="results/graph_benchmark/taxa_N${n_taxa}_L500_v06_lba1"
-    local workdir="work_gb_taxa_N${n_taxa}"
+    local outdir="${REPO_ROOT}/results/graph_benchmark/taxa_N${n_taxa}_L500_v06_lba1"
+    local launchdir="${REPO_ROOT}/work/gb_taxa_N${n_taxa}"
 
-    mkdir -p "${outdir}"
+    mkdir -p "${outdir}" "${launchdir}"
     echo "=== Running Large Taxa Sweep: N=${n_taxa} (L=500, v=0.6, LBA=1.0) ==="
-    nextflow run main.nf \
-        -c next_configs/graph_benchmark/large_taxa_128_256.config \
-        -work-dir "${workdir}" \
-        -profile supercomputer \
-        --taxa "${n_taxa}" \
-        --chunk_size "${chunk}" \
-        --outdir "${outdir}" \
-        -resume \
-        > "logs/graph_benchmark/taxa_N${n_taxa}.log" 2>&1
+    (
+        cd "${launchdir}"
+        nextflow run "${REPO_ROOT}/main.nf" \
+            -c "${REPO_ROOT}/next_configs/graph_benchmark/large_taxa_128_256.config" \
+            -work-dir "${launchdir}/work" \
+            -profile supercomputer \
+            --taxa "${n_taxa}" \
+            --chunk_size "${chunk}" \
+            --outdir "${outdir}" \
+            -resume
+    ) > "${REPO_ROOT}/logs/graph_benchmark/taxa_N${n_taxa}.log" 2>&1
 }
 
 run_large_taxa 128 2

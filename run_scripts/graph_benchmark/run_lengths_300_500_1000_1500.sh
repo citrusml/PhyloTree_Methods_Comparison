@@ -32,19 +32,21 @@ export NXF_OPTS="-Xms2g -Xmx12g"
 
 run_length() {
     local seq_len="$1"
-    local outdir="$2"
-    local workdir="work_gb_length_L${seq_len}"
+    local outdir="${REPO_ROOT}/$2"
+    local launchdir="${REPO_ROOT}/work/gb_length_L${seq_len}"
 
-    mkdir -p "${outdir}"
+    mkdir -p "${outdir}" "${launchdir}"
     echo "=== Running Length Sweep: L=${seq_len} (N=32, v=0.6, LBA=1.0) ==="
-    nextflow run main.nf \
-        -c next_configs/graph_benchmark/base_small_medium.config \
-        -work-dir "${workdir}" \
-        -profile supercomputer \
-        --lengths "${seq_len}" \
-        --outdir "${outdir}" \
-        -resume \
-        > "logs/graph_benchmark/length_L${seq_len}.log" 2>&1
+    (
+        cd "${launchdir}"
+        nextflow run "${REPO_ROOT}/main.nf" \
+            -c "${REPO_ROOT}/next_configs/graph_benchmark/base_small_medium.config" \
+            -work-dir "${launchdir}/work" \
+            -profile supercomputer \
+            --lengths "${seq_len}" \
+            --outdir "${outdir}" \
+            -resume
+    ) > "${REPO_ROOT}/logs/graph_benchmark/length_L${seq_len}.log" 2>&1
 }
 
 run_length 300  "results/graph_benchmark/length_N32_L300_v06_lba1"

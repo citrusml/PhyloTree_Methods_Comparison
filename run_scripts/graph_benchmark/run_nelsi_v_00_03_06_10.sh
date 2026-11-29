@@ -33,19 +33,21 @@ export NXF_OPTS="-Xms2g -Xmx12g"
 run_nelsi_v() {
     local v_val="$1"
     local v_tag="$2"
-    local outdir="$3"
-    local workdir="work_gb_nelsi_${v_tag}"
+    local outdir="${REPO_ROOT}/$3"
+    local launchdir="${REPO_ROOT}/work/gb_nelsi_${v_tag}"
 
-    mkdir -p "${outdir}"
+    mkdir -p "${outdir}" "${launchdir}"
     echo "=== Running NELSI v Sweep: v=${v_val} (N=32, L=500, LBA=1.0) ==="
-    nextflow run main.nf \
-        -c next_configs/graph_benchmark/base_small_medium.config \
-        -work-dir "${workdir}" \
-        -profile supercomputer \
-        --nelsi_v "${v_val}" \
-        --outdir "${outdir}" \
-        -resume \
-        > "logs/graph_benchmark/nelsi_${v_tag}.log" 2>&1
+    (
+        cd "${launchdir}"
+        nextflow run "${REPO_ROOT}/main.nf" \
+            -c "${REPO_ROOT}/next_configs/graph_benchmark/base_small_medium.config" \
+            -work-dir "${launchdir}/work" \
+            -profile supercomputer \
+            --nelsi_v "${v_val}" \
+            --outdir "${outdir}" \
+            -resume
+    ) > "${REPO_ROOT}/logs/graph_benchmark/nelsi_${v_tag}.log" 2>&1
 }
 
 run_nelsi_v 0.0 "v00" "results/graph_benchmark/nelsi_N32_L500_v00_lba1"

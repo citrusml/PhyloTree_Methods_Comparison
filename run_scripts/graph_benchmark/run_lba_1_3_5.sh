@@ -33,19 +33,21 @@ export NXF_OPTS="-Xms2g -Xmx12g"
 run_lba() {
     local lba_val="$1"
     local lba_tag="$2"
-    local outdir="$3"
-    local workdir="work_gb_lba_${lba_tag}"
+    local outdir="${REPO_ROOT}/$3"
+    local launchdir="${REPO_ROOT}/work/gb_lba_${lba_tag}"
 
-    mkdir -p "${outdir}"
+    mkdir -p "${outdir}" "${launchdir}"
     echo "=== Running LBA Sweep: lba_ratio=${lba_val} (N=32, L=500, v=0.6) ==="
-    nextflow run main.nf \
-        -c next_configs/graph_benchmark/base_small_medium.config \
-        -work-dir "${workdir}" \
-        -profile supercomputer \
-        --lba_ratio "${lba_val}" \
-        --outdir "${outdir}" \
-        -resume \
-        > "logs/graph_benchmark/lba_${lba_tag}.log" 2>&1
+    (
+        cd "${launchdir}"
+        nextflow run "${REPO_ROOT}/main.nf" \
+            -c "${REPO_ROOT}/next_configs/graph_benchmark/base_small_medium.config" \
+            -work-dir "${launchdir}/work" \
+            -profile supercomputer \
+            --lba_ratio "${lba_val}" \
+            --outdir "${outdir}" \
+            -resume
+    ) > "${REPO_ROOT}/logs/graph_benchmark/lba_${lba_tag}.log" 2>&1
 }
 
 # LBA=1.0 (デフォルト点) は run_taxa_16_32_64.sh の default_N32_L500_v06_lba1 で実行済みのため省略

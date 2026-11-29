@@ -27,13 +27,16 @@ else
 fi
 cd "${REPO_ROOT}"
 
-mkdir -p logs/graph_benchmark results/graph_benchmark/default_N32_L500_v06_lba1
+mkdir -p logs/graph_benchmark results/graph_benchmark/default_N32_L500_v06_lba1 work/gb_default_N32
 export NXF_OPTS="-Xms2g -Xmx12g"
 
 echo "=== Running Graph Benchmark Default (N=32, L=500, v=0.6, LBA=1.0) ==="
-nextflow run main.nf \
-    -c next_configs/graph_benchmark/base_small_medium.config \
-    -work-dir work_gb_default_N32 \
-    -profile supercomputer \
-    -resume \
-    > logs/graph_benchmark/default_N32.log 2>&1
+(
+    cd "${REPO_ROOT}/work/gb_default_N32"
+    nextflow run "${REPO_ROOT}/main.nf" \
+        -c "${REPO_ROOT}/next_configs/graph_benchmark/base_small_medium.config" \
+        -work-dir "${REPO_ROOT}/work/gb_default_N32/work" \
+        --outdir "${REPO_ROOT}/results/graph_benchmark/default_N32_L500_v06_lba1" \
+        -profile supercomputer \
+        -resume
+) > logs/graph_benchmark/default_N32.log 2>&1
