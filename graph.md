@@ -13,6 +13,7 @@
   - **Taxa スイープ後半**: `N = 128` (`taxa_N128_L500_v06_lba1`) の 1 条件（`run_scripts/graph_benchmark/run_taxa_128_256.sh` で取得中。※ `N = 256` は当面見送り・`N = 128` までに変更）
   - **追加条件 (`indel = 0.05`)**: `N=32, L=500, v=0.6, LBA=1x, insert_rate=0.05, delete_rate=0.05`（`run_scripts/graph_benchmark/run_indel_005.sh` で取得予定）
   - **追加条件 (`L = 200`, `v = 1.5, 2.0`)**: `L=200`（`run_scripts/graph_benchmark/run_length_200.sh`）、`nelsi_v=1.5, 2.0`（`run_scripts/graph_benchmark/run_nelsi_v_15_20.sh`）で取得予定
+  - **追加条件 (`ICS Full`)**: `ICS+G4, indel=0.10`（`run_scripts/graph_benchmark/run_ics_full_default.sh`）および `ICS+G4, indel=0.05`（`run_scripts/graph_benchmark/run_ics_full_indel_005.sh`）で取得予定
 
 ---
 
@@ -122,6 +123,8 @@
 | `run_scripts/graph_benchmark/run_indel_005.sh` | Indel 率変更（`insert_rate=0.05, delete_rate=0.05`、他はデフォルト: $N=32, L=500, v=0.6, \mathrm{LBA}=1\times$） | `indel_N32_L500_v06_lba1_indel005` |
 | `run_scripts/graph_benchmark/run_length_200.sh` | 配列長追加（`L=200`、他はデフォルト: $N=32, v=0.6, \mathrm{LBA}=1\times$） | `length_N32_L200_v06_lba1` |
 | `run_scripts/graph_benchmark/run_nelsi_v_15_20.sh` | NELSI $v$ 追加（`v=1.5, 2.0`、他はデフォルト: $N=32, L=500, \mathrm{LBA}=1\times$） | `nelsi_N32_L500_v{15,20}_lba1` |
+| `run_scripts/graph_benchmark/run_ics_full_default.sh` | ICS Full（`AliSim ICS+G4`, `indel=0.10`、他はデフォルト） | `ics_full_N32_L500_v06_lba1` |
+| `run_scripts/graph_benchmark/run_ics_full_indel_005.sh` | ICS Full + Indel 率変更（`AliSim ICS+G4`, `insert_rate=0.05, delete_rate=0.05`、他はデフォルト） | `ics_full_N32_L500_v06_lba1_indel005` |
 
 ### 4. パイプライン側の拡張（FastME NNI+SPR 対応）
 - `bin/run_nj_nni.py`（`--spr` フラグ追加で `fastme -n B -s` を実行）
