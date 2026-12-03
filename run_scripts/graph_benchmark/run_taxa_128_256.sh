@@ -52,6 +52,7 @@ run_large_taxa() {
 }
 
 run_large_taxa 128 2
-run_large_taxa 256 1
+# N=256 は当面見送り（必要になった場合に以下を有効化）
+# run_large_taxa 256 1
 
-echo "=== Taxa Sweep (128, 256) completed ==="
+echo "=== Taxa Sweep (N=128) completed ==="
