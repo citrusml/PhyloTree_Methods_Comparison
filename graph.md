@@ -12,6 +12,7 @@
 - **未完了（まだ存在しないデータ）**:
   - **Taxa スイープ後半**: `N = 128` (`taxa_N128_L500_v06_lba1`) の 1 条件（`run_scripts/graph_benchmark/run_taxa_128_256.sh` で取得中。※ `N = 256` は当面見送り・`N = 128` までに変更）
   - **追加条件 (`indel = 0.05`)**: `N=32, L=500, v=0.6, LBA=1x, insert_rate=0.05, delete_rate=0.05`（`run_scripts/graph_benchmark/run_indel_005.sh` で取得予定）
+  - **追加条件 (`L = 200`, `v = 1.5, 2.0`)**: `L=200`（`run_scripts/graph_benchmark/run_length_200.sh`）、`nelsi_v=1.5, 2.0`（`run_scripts/graph_benchmark/run_nelsi_v_15_20.sh`）で取得予定
 
 ---
 
@@ -119,6 +120,8 @@
 | `run_scripts/graph_benchmark/run_nelsi_v_00_03_06_10.sh` | NELSI $v$ スイープ（$v \in \{0.0, 0.3, 1.0\}$、$v=0.6$ は `run_taxa_16_32_64.sh` で実行） | `nelsi_N32_L500_v{00,03,10}_lba1` |
 | `run_scripts/graph_benchmark/run_lba_1_3_5.sh` | LBA スイープ（$\mathrm{LBA} \in \{3\times, 5\times\}$、$1\times$ は `run_taxa_16_32_64.sh` で実行） | `lba_N32_L500_v06_lba{3,5}` |
 | `run_scripts/graph_benchmark/run_indel_005.sh` | Indel 率変更（`insert_rate=0.05, delete_rate=0.05`、他はデフォルト: $N=32, L=500, v=0.6, \mathrm{LBA}=1\times$） | `indel_N32_L500_v06_lba1_indel005` |
+| `run_scripts/graph_benchmark/run_length_200.sh` | 配列長追加（`L=200`、他はデフォルト: $N=32, v=0.6, \mathrm{LBA}=1\times$） | `length_N32_L200_v06_lba1` |
+| `run_scripts/graph_benchmark/run_nelsi_v_15_20.sh` | NELSI $v$ 追加（`v=1.5, 2.0`、他はデフォルト: $N=32, L=500, \mathrm{LBA}=1\times$） | `nelsi_N32_L500_v{15,20}_lba1` |
 
 ### 4. パイプライン側の拡張（FastME NNI+SPR 対応）
 - `bin/run_nj_nni.py`（`--spr` フラグ追加で `fastme -n B -s` を実行）

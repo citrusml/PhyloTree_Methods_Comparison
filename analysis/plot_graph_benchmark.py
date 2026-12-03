@@ -32,7 +32,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-CORE3_PIPELINES: List[str] = ["PWA+NJ", "MSA+ML", "MSA+NJ"]
+CORE3_PIPELINES: List[str] = ["PWA+NJ", "MSA+NJ", "MSA+ML"]
+CORE4_PIPELINES: List[str] = ["PWA+NJ", "MSA+NJ", "MSA+ML", "GS"]
 
 ALL_PIPELINES_ORDER: List[str] = [
     "MSA+ML",
@@ -203,11 +204,17 @@ def _plot_sweep_errorbar(
         color, marker, linestyle = PIPELINE_STYLES.get(pipe, ("#333333", "o", "-"))
         jitter = ((p_idx - (n_p - 1) / 2.0) / max(1, n_p - 1)) * jitter_span if n_p > 1 else 0.0
         xs = [x_pos_map[v] + jitter for v in sub[x_col]]
+        base_label = PIPELINE_LABELS.get(pipe, pipe)
+        if normalize_to_x is None and len(sub) >= 2:
+            delta_nrf = float(sub["mean"].iloc[-1]) - float(sub["mean"].iloc[0])
+            legend_label = f"{base_label} [Δ={delta_nrf:+.4f}]"
+        else:
+            legend_label = base_label
         ax.errorbar(
             xs,
             sub["mean"],
             yerr=sub["se"],
-            label=PIPELINE_LABELS.get(pipe, pipe),
+            label=legend_label,
             color=color,
             marker=marker,
             linestyle=linestyle,
@@ -408,6 +415,14 @@ def main() -> None:
         df_default,
         x_col="distance",
         x_label="Evolutionary Distance (D, substitutions/site)",
+        title="Evolutionary Distance vs nRF (Core 4 Methods; N=32, L=500, v=0.6, LBA=1x)",
+        pipelines=CORE4_PIPELINES,
+        out_path=args.outdir / "01c_distance_nrf_core4.png",
+    )
+    _plot_sweep_errorbar(
+        df_default,
+        x_col="distance",
+        x_label="Evolutionary Distance (D, substitutions/site)",
         title="Evolutionary Distance vs nRF (All 11 Methods; N=32, L=500, v=0.6, LBA=1x)",
         pipelines=ALL_PIPELINES_ORDER,
         out_path=args.outdir / "01b_distance_nrf_all.png",
@@ -457,19 +472,22 @@ def main() -> None:
             ),
         ]
         for prefix, slug, sub_df, x_col, x_label, title_base, cond_str, tick_lbls, default_x, norm_lbl in sweep_specs:
-            for suffix, pipes, grp_lbl in [("core3", CORE3_PIPELINES, "Core 3 Methods"), ("all", ALL_PIPELINES_ORDER, "All 11 Methods")]:
-                tag_a = "a" if suffix == "core3" else "b"
+            method_groups = [
+                ("core3", "a", "c", CORE3_PIPELINES, "Core 3 Methods"),
+                ("all", "b", "d", ALL_PIPELINES_ORDER, "All 11 Methods"),
+                ("core4", "e", "f", CORE4_PIPELINES, "Core 4 Methods"),
+            ]
+            for suffix, tag_raw, tag_norm, pipes, grp_lbl in method_groups:
                 _plot_sweep_errorbar(
                     sub_df, x_col=x_col, x_label=x_label,
                     title=f"{title_base} ({grp_lbl}; {cond_str})",
-                    pipelines=pipes, out_path=args.outdir / f"{prefix}{tag_a}_{slug}_{dist_tag}_nrf_{suffix}.png",
+                    pipelines=pipes, out_path=args.outdir / f"{prefix}{tag_raw}_{slug}_{dist_tag}_nrf_{suffix}.png",
                     x_tick_labels=tick_lbls,
                 )
-                tag_c = "c" if suffix == "core3" else "d"
                 _plot_sweep_errorbar(
                     sub_df, x_col=x_col, x_label=x_label,
                     title=f"{title_base} [{norm_lbl}=1.0] ({grp_lbl}; {cond_str})",
-                    pipelines=pipes, out_path=args.outdir / f"{prefix}{tag_c}_{slug}_{dist_tag}_nrf_norm_{suffix}.png",
+                    pipelines=pipes, out_path=args.outdir / f"{prefix}{tag_norm}_{slug}_{dist_tag}_nrf_norm_{suffix}.png",
                     x_tick_labels=tick_lbls, normalize_to_x=default_x, norm_label=norm_lbl,
                 )
 
