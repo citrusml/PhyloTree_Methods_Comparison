@@ -441,3 +441,48 @@
 2. **大規模 Taxa 数（$N = 128, 256$）での「中間配列効果 vs 誤差蓄積」の決着**（未取得 2 条件の完了待ち）。
 3. **`MAFFT L-INS-i` および `TRUE_MSA+ML` による `MAFFT --auto` ガイドツリー依存性の切り分け**。
 4. **高距離域（$D = 2.0, 3.0$）での LBA × `nelsi_v` 交差条件と枝長歪み（KF-BSD / $R_{\text{ext}}$）の定量化**。
+
+---
+
+## 10. 発表スライド用グラフ作成ルール・対象図一覧（2026-12-04 更新）
+
+今後スライド用に作成・修正するグラフは、以下の統一フォーマットに準拠します。
+
+### 共通フォーマットルール（`--slide` モード）
+
+- **フォント**:
+  - 通常テキスト: `Segoe UI`（PowerPoint 同梱 `.woff` を `~/.cache/phylotree_fonts/Segoe_UI_Regular.ttf` に変換して読み込み）
+  - 数式・変数記号（$D, N, L, v, \Delta$ 等）: `Cambria Math`（PowerPoint 同梱 `Cambria.ttc` / `Cambriai.ttf` を `~/.cache/phylotree_fonts/` に抽出して使用し、`Cambria Math` 斜体グリフ `𝐷, 𝑁, 𝐿, 𝑣, 𝛥` 等で描画）
+- **文字色**: `#282828`（タイトル・軸ラベル・目盛・枠線・凡例すべて）
+- **フォントサイズ**:
+  - タイトル: 原則 **非表示**（例外的に付ける場合は `30pt`）
+  - 軸ラベル: `24pt`
+  - 軸目盛数字（およびカラーバー目盛）: `18pt`
+  - 凡例: `20pt`
+- **配色パレット（上から順に使用、10 色以上必要な全手法比較では既存パレットを維持）**:
+  1. `#FF4B00`（鮮やかな黄みの赤）
+  2. `#005AFF`（鮮やかな青）
+  3. `#03AF7A`（重厚な青みの緑）
+  4. `#4DC4FF`（シアン色）
+  5. `#F6AA00`（鮮やかな黄みの橙）
+  6. `#FFF100`（鮮やかな黄）
+  7. `#000000`（漆黒の黒色）
+  8. `#990099`（奥深い紫色）
+  9. `#84919E`（グレー）
+- **Core 3 手法（`*_nrf_core3.png`）固有ルール**:
+  - マーカー・色: `PSA+NJ` = 丸 (`o`, `#FF4B00`)、`MSA+NJ` = 三角 (`^`, `#005AFF`)、`MSA+ML` = 四角 (`s`, `#03AF7A`)
+  - 凡例ラベル: `(...)` 内の詳細を省略し、`PSA+NJ`, `MSA+NJ`, `MSA+ML` と `[𝛥 = ...]`（`Cambria Math`）のみ表示
+  - 縦軸ラベル: `nRF (Mean ± SE)`（`Normalized RF Distance` と括弧内 `nRF` の重複を省略）
+  - 進化距離横軸（`01a`）: `0.1` と `0.2` の重なり回避のため `0.2` の目盛数字ラベルのみ非表示
+  - 配列長スイープ（`05a`）: `06a`（Taxa）と並べて表示するため凡例位置を左下（`lower left`）に固定
+
+### 発表スライド用グラフの位置と内容
+
+| 対象 | スクリプト・実行コマンド | 出力ファイル位置 | 内容・備考 |
+| :--- | :--- | :--- | :--- |
+| **主要 3 手法スイープ図（13 枚）** | [analysis/plot_graph_benchmark.py](file:///Users/aibarakazuki/PhyloTree_Methods_Comparison/analysis/plot_graph_benchmark.py)<br>`micromamba run -n phylomethod_env python analysis/plot_graph_benchmark.py --slide --only-nrf-core3` | `graph/plots/`<br>- `01a_distance_nrf_core3.png`<br>- `03a_lba_{D05,D1,D15}_nrf_core3.png`<br>- `04a_nelsi_v_{D05,D1,D15}_nrf_core3.png`<br>- `05a_length_{D05,D1,D15}_nrf_core3.png`<br>- `06a_taxa_{D05,D1,D15}_nrf_core3.png` | 進化距離 $D$・LBA・NELSI $v$・配列長 $L$・Taxa 数 $N$ に対する `PSA+NJ`, `MSA+NJ`, `MSA+ML` の nRF 推移比較（タイトルなし・24pt/18pt/20pt） |
+| **厳密時計 vs 自己相関緩和時計 系統樹比較図** | [plot_nelsi_variance_trees.py](file:///Users/aibarakazuki/JoiningBasedOnAdditivity/analysis/plot_nelsi_variance_trees.py)<br>`PYTHONPATH=. micromamba run -n phylomethod_env python analysis/plot_nelsi_variance_trees.py --slide` | `/Users/aibarakazuki/JoiningBasedOnAdditivity/results/nelsi_rate_trees/`<br>- `nelsi_ultrametric_vs_autocor_N32_v0.6.png`（横並び結合図）<br>（個別図 `nelsi_ultrametric_N32.png`, `nelsi_autocor_rate_N32_v0.6.png` も出力） | 例外的に 30pt タイトルあり（左: `Strict Molecular Clock (𝑣 = 0)`、右: `Autocorrelated Clock (𝑣 = 0.6)`）。左右の横軸スケールを完全一致させ、左図は `D > 1.0` を削除（`xlim=(-0.16, 1.15)`）・点線なし。右図は `Mean 𝐷 = 1.0` 点線（20pt 凡例）・枝速度カラーバー `1/3x 〜 3x`（18pt/20pt）。各葉の距離数値は非表示。 |
+| **実データ 4 種 TCSur 比較図（4 枚）** | [graph/plot_real_data_tcsur.py](file:///Users/aibarakazuki/PhyloTree_Methods_Comparison/graph/plot_real_data_tcsur.py)<br>`micromamba run -n phylomethod_env python graph/plot_real_data_tcsur.py` | `graph/plots/`<br>- `real_eukaryotes_ncbi_tcsur.png`<br>- `real_bacteria_gtdb_tcsur.png`<br>- `real_amniote_ncbi_tcsur.png`<br>- `real_actinomycetota_gtdb_tcsur.png`<br>- `real_4datasets_tcsur_2x2.png`（2×2 結合図: 上段 `euk/bac`, 下段 `amn/act`） | `Eukaryotes (NCBI)`, `Bacteria (GTDB)`, `Amniote (NCBI)`, `Actinomycetota (GTDB)` の 4 手法（`MSA+ML`, `MSA+NJ`, `PSA+NJ`, `GS`）比較。30pt タイトル、縦軸 `TCSur (Mean ± SD)`（24pt）、18pt 目盛、点上平均値ラベルあり、`Best` 装飾なし、`GS` は `#4DC4FF`・`X` マーカー。 |
+| **AmpliPhy E-value スイープ TCSur 比較図（2 枚）** | [graph/plot_evalue_tcsur.py](file:///Users/aibarakazuki/PhyloTree_Methods_Comparison/graph/plot_evalue_tcsur.py)<br>`micromamba run -n phylomethod_env python graph/plot_evalue_tcsur.py` | `graph/plots/`<br>- `evalue_eukaryotes_ncbi_tcsur.png`<br>- `evalue_bacteria_gtdb_tcsur.png` | 左端に `Original`（配列追加なし）、右側に E-value（$10^{-100} \sim 10^0$）別の `TCSur (Mean ± SE)` 推移（`maxa_off_keep_on` / `psa_nw10`）。4 手法（`MSA+ML`, `MSA+NJ`, `PSA+NJ`, `GS`）、30pt タイトル、24pt/18pt、下部 1 行 4 列凡例（20pt）。 |
+| **MaxAlign あり・なし比較図（2 枚）** | [graph/plot_maxalign_tcsur.py](file:///Users/aibarakazuki/PhyloTree_Methods_Comparison/graph/plot_maxalign_tcsur.py)<br>`micromamba run -n phylomethod_env python graph/plot_maxalign_tcsur.py` | `graph/plots/`<br>- `maxalign_eukaryotes_ncbi_tcsur.png`<br>- `maxalign_bacteria_gtdb_tcsur.png` | `MSA+ML`（`#03AF7A`）と `MSA+NJ`（`#005AFF`）でそれぞれ MaxAlign なし（点線 `:`）と MaxAlign あり（実線 `-`, `denovo_maxa_on`）の E-value 別比較（`Original` は線なし単独プロット、Bacteria は GTDB R232 版を使用）。 |
+

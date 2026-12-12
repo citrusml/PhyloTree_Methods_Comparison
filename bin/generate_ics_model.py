@@ -48,9 +48,10 @@ def find_iqtree_cmd():
             pass
     return None
 
-def extract_lg_from_iqtree(iqtree_cmd=None):
+def extract_matrix_from_iqtree(base_model: str = "LG", iqtree_cmd: str | None = None):
     """
-    Extracts the empirical LG rate matrix and equilibrium frequencies from IQ-TREE binary.
+    Extracts the empirical substitution rate matrix (LG or WAG) and equilibrium
+    frequencies from the IQ-TREE binary.
     """
     if not iqtree_cmd:
         iqtree_cmd = find_iqtree_cmd()
@@ -61,14 +62,15 @@ def extract_lg_from_iqtree(iqtree_cmd=None):
     if res.returncode != 0:
         raise RuntimeError(f"Failed to inspect strings from {iqtree_cmd}")
 
+    target_header = f"model {base_model.upper()}="
     lines = res.stdout.splitlines()
     for i, line in enumerate(lines):
-        if line.strip() == "model LG=":
+        if line.strip() == target_header:
             matrix_lines = lines[i+1:i+20]
             freq_line = lines[i+20].strip().rstrip(";")
             return matrix_lines, freq_line
 
-    raise RuntimeError("Could not find built-in LG model definition inside IQ-TREE binary.")
+    raise RuntimeError(f"Could not find built-in {base_model.upper()} model definition inside IQ-TREE binary.")
 
 def build_ics_nexus_content(matrix_lines, freq_line, model_name="ICS"):
     """
@@ -111,7 +113,8 @@ end;
     return nexus_content
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate Invariant Category Sites (ICS) NEXUS model file from IQ-TREE LG matrix")
+    parser = argparse.ArgumentParser(description="Generate Invariant Category Sites (ICS) NEXUS model file from IQ-TREE LG or WAG matrix")
+    parser.add_argument("--base_model", default="LG", choices=["LG", "WAG"], help="Base empirical AA matrix (default: LG)")
     parser.add_argument("--out", default="models/ics_model.nex", help="Output NEXUS model file path (default: models/ics_model.nex)")
     parser.add_argument("--model_name", default="ICS", help="Model name in NEXUS file (default: ICS)")
     parser.add_argument("--iqtree", help="Optional path to IQ-TREE executable")
@@ -119,8 +122,8 @@ def main():
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
 
-    print("Extracting empirical LG matrix from IQ-TREE...")
-    m_lines, f_line = extract_lg_from_iqtree(args.iqtree)
+    print(f"Extracting empirical {args.base_model} matrix from IQ-TREE...")
+    m_lines, f_line = extract_matrix_from_iqtree(base_model=args.base_model, iqtree_cmd=args.iqtree)
 
     print(f"Applying Dayhoff 6-category invariance masking...")
     nexus_content = build_ics_nexus_content(m_lines, f_line, model_name=args.model_name)
