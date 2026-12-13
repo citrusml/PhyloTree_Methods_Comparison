@@ -671,7 +671,17 @@ def main() -> None:
     )
     parser.add_argument(
         "--model",
-        choices=["paper_yule", "yule", "nelsi_kishino", "nelsi_thorne", "nelsi_uncor_lnorm", "uncor_lnorm", "ucln", "nelsi"],
+        choices=[
+            "paper_yule",
+            "yule",
+            "nelsi_kishino",
+            "nelsi_kishino_fixed_root",
+            "nelsi_thorne",
+            "nelsi_uncor_lnorm",
+            "uncor_lnorm",
+            "ucln",
+            "nelsi",
+        ],
         default="paper_yule",
         help="Tree generation model (default: paper_yule)",
     )
@@ -738,7 +748,7 @@ def main() -> None:
         os.makedirs(out_dir, exist_ok=True)
 
     is_nelsi_model = args.model in (
-        "nelsi_kishino", "nelsi_thorne", "nelsi_uncor_lnorm", "uncor_lnorm", "ucln", "nelsi"
+        "nelsi_kishino", "nelsi_kishino_fixed_root", "nelsi_thorne", "nelsi_uncor_lnorm", "uncor_lnorm", "ucln", "nelsi"
     )
 
     # Determine execution engine

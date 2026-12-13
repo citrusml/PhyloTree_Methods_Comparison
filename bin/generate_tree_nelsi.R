@@ -194,9 +194,38 @@ chronogram$edge.length <- chronogram$edge.length / root_height
 # 2. Simulate rates and branch lengths with NELSI
 nelsi_params <- list(initial.rate = opts$initial_rate, v = opts$v)
 
+simulate_autocor_kishino_fixed_root <- function(tree, initial.rate = 1.0, v = 0.3) {
+  data.matrix <- NELSI::get.tree.data.matrix(tree)
+  while (any(is.na(data.matrix[, 5])) || any(is.nan(data.matrix[, 5]))) {
+    data.matrix[1, 5] <- initial.rate
+    for (i in 2:nrow(data.matrix)) {
+      parent.node <- data.matrix[i, 2]
+      preceeding.parent <- data.matrix[, 2][data.matrix[, 3] == parent.node]
+      preceeding.parent.brrate <- data.matrix[, 5][data.matrix[, 2] == preceeding.parent][1]
+      if (!is.na(preceeding.parent.brrate) && !is.nan(preceeding.parent.brrate) &&
+          (parent.node %in% data.matrix[, 3])) {
+        data.matrix[i, 5] <- abs(rlnorm(
+          1,
+          mean = log(abs(preceeding.parent.brrate)),
+          sd = v * (data.matrix[i - 1, 7]^0.5)
+        ))
+      } else if (!(parent.node %in% data.matrix[, 3])) {
+        # Keep both root daughter branches at the same initial.rate
+        data.matrix[i, 5] <- initial.rate
+      }
+    }
+  }
+  data.matrix[, 6] <- data.matrix[, 7] * data.matrix[, 5]
+  tree$edge.length <- data.matrix[, 6]
+  return(list(phylogram = tree, tree.data.matrix = data.matrix))
+}
+
 if (opts$model %in% c("nelsi_kishino", "kishino", "nelsi", "nelsi_yule")) {
   sim_res <- NELSI::simulate.rate(chronogram, NELSI::simulate.autocor.kishino, params = nelsi_params)
   canonical_model <- "nelsi_kishino"
+} else if (opts$model %in% c("nelsi_kishino_fixed_root", "kishino_fixed_root", "nelsi_fixed_root")) {
+  sim_res <- simulate_autocor_kishino_fixed_root(chronogram, initial.rate = opts$initial_rate, v = opts$v)
+  canonical_model <- "nelsi_kishino_fixed_root"
 } else if (opts$model %in% c("nelsi_thorne", "thorne")) {
   sim_res <- NELSI::simulate.rate(chronogram, NELSI::simulate.autocor.thorne, params = nelsi_params)
   canonical_model <- "nelsi_thorne"

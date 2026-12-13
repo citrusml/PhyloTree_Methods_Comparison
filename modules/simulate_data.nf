@@ -35,8 +35,8 @@ process SIMULATE_DATA {
     def nelsi_sd_log = params.containsKey('nelsi_sd_log') ? params.nelsi_sd_log : 0.5
     def nelsi_scale_mode = params.containsKey('nelsi_scale_mode') ? params.nelsi_scale_mode.toString().toLowerCase() : 'root_to_tip'
     def is_paper_yule = (tree_model == 'paper_yule' || tree_model == 'yule')
-    def is_nelsi = (tree_model == 'nelsi' || tree_model == 'nelsi_kishino' || tree_model == 'nelsi_thorne' || tree_model == 'kishino' || tree_model == 'thorne' || tree_model == 'nelsi_uncor_lnorm' || tree_model == 'uncor_lnorm' || tree_model == 'ucln')
-    def nelsi_model = (tree_model == 'nelsi_thorne' || tree_model == 'thorne') ? 'nelsi_thorne' : ((tree_model == 'nelsi_uncor_lnorm' || tree_model == 'uncor_lnorm' || tree_model == 'ucln') ? 'nelsi_uncor_lnorm' : 'nelsi_kishino')
+    def is_nelsi = (tree_model == 'nelsi' || tree_model == 'nelsi_kishino' || tree_model == 'nelsi_kishino_fixed_root' || tree_model == 'kishino_fixed_root' || tree_model == 'nelsi_thorne' || tree_model == 'kishino' || tree_model == 'thorne' || tree_model == 'nelsi_uncor_lnorm' || tree_model == 'uncor_lnorm' || tree_model == 'ucln')
+    def nelsi_model = (tree_model == 'nelsi_kishino_fixed_root' || tree_model == 'kishino_fixed_root') ? 'nelsi_kishino_fixed_root' : ((tree_model == 'nelsi_thorne' || tree_model == 'thorne') ? 'nelsi_thorne' : ((tree_model == 'nelsi_uncor_lnorm' || tree_model == 'uncor_lnorm' || tree_model == 'ucln') ? 'nelsi_uncor_lnorm' : 'nelsi_kishino'))
     def is_external_tree = (is_paper_yule || is_nelsi)
 
     // INDELible specific parameter parsing
