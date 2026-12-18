@@ -37,7 +37,7 @@ run_large_taxa() {
     local launchdir="${REPO_ROOT}/work/gb_taxa_N${n_taxa}"
 
     mkdir -p "${outdir}" "${launchdir}"
-    echo "=== Running Large Taxa Sweep: N=${n_taxa} (L=500, v=0.6, LBA=1.0) ==="
+    echo "=== Running Large Taxa Sweep: N=${n_taxa} (L=500, v=0.6, LBA=1.0, MAFFT L-INS-i) ==="
     (
         cd "${launchdir}"
         nextflow run "${REPO_ROOT}/main.nf" \
@@ -52,7 +52,6 @@ run_large_taxa() {
 }
 
 run_large_taxa 128 2
-# N=256 は当面見送り（必要になった場合に以下を有効化）
-# run_large_taxa 256 1
+run_large_taxa 256 1
 
-echo "=== Taxa Sweep (N=128) completed ==="
+echo "=== Taxa Sweep (N=128, 256) completed ==="

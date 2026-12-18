@@ -18,9 +18,10 @@ process RUN_MAFFT {
     tuple val(dist), val(len), val(chunk_id), val(rep_start), val(rep_end), path(true_trees), path("msa_*.fasta"), emit: msa_data
 
     script:
+    def mafft_args = params.containsKey('mafft_args') ? params.mafft_args : '--auto'
     """
     for rep in \$(seq ${rep_start} ${rep_end}); do
-        mafft --threadit 0 --auto --thread ${task.cpus} --quiet seqs_\${rep}.fasta > msa_\${rep}.fasta
+        mafft --threadit 0 ${mafft_args} --thread ${task.cpus} --quiet seqs_\${rep}.fasta > msa_\${rep}.fasta
     done
     """
 }

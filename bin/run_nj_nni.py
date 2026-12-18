@@ -152,9 +152,8 @@ def run_fastme_nni(
                 "-i", clean_matrix,
                 "-u", clean_nj,
                 "-o", outtree_file,
-                "-n", nni_type,
+                f"-n{nni_type}",
                 *(["-s"] if use_spr else []),
-                "-q",
             ]
             res = subprocess.run(cmd_user, capture_output=True, text=True)
             if res.returncode == 0 and os.path.isfile(outtree_file) and os.path.getsize(outtree_file) > 0:
@@ -168,9 +167,8 @@ def run_fastme_nni(
                 "-i", clean_matrix,
                 "-o", outtree_file,
                 "-m", "N",
-                "-n", nni_type,
+                f"-n{nni_type}",
                 *(["-s"] if use_spr else []),
-                "-q",
             ]
             res = subprocess.run(cmd_nj_nni, capture_output=True, text=True)
             if res.returncode != 0 or not os.path.isfile(outtree_file) or os.path.getsize(outtree_file) == 0:
