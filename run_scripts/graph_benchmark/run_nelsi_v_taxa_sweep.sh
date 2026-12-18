@@ -28,7 +28,8 @@ fi
 cd "${REPO_ROOT}"
 
 mkdir -p logs/graph_benchmark results/graph_benchmark
-export NXF_OPTS="-Xms2g -Xmx12g"
+# 3つの nu (v00, v03, v10) を同時並列起動するため、1 JVM あたりの上限を抑える (3 x 3GB = 9GB <= 16GB)
+export NXF_OPTS="-Xms512m -Xmx3g"
 
 # Note:
 # - N=32 (nelsi_N32_L500_v{00,03,10}_lba1) already exists and its NNI+SPR is
@@ -77,11 +78,31 @@ run_condition() {
     ) > "${REPO_ROOT}/logs/graph_benchmark/nelsi_${v_tag}_N${n_taxa}.log" 2>&1
 }
 
-for spec in "${NU_SPECS[@]}"; do
-    IFS=":" read -r v_val v_tag <<< "${spec}"
+run_nu_series() {
+    local v_val="$1"
+    local v_tag="$2"
     for n_taxa in ${TAXA_LIST}; do
         run_condition "${v_val}" "${v_tag}" "${n_taxa}"
     done
+}
+
+pids=()
+for spec in "${NU_SPECS[@]}"; do
+    IFS=":" read -r v_val v_tag <<< "${spec}"
+    run_nu_series "${v_val}" "${v_tag}" &
+    pids+=($!)
 done
+
+fail=0
+for pid in "${pids[@]}"; do
+    if ! wait "${pid}"; then
+        fail=1
+    fi
+done
+
+if [ "${fail}" -ne 0 ]; then
+    echo "=== Some NELSI v x Taxa runs failed ===" >&2
+    exit 1
+fi
 
 echo "=== NELSI v (0.0, 0.3, 1.0) x Taxa (${TAXA_LIST}) Sweep completed ==="
