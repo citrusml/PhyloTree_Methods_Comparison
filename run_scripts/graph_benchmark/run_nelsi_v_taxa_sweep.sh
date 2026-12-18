@@ -56,13 +56,16 @@ run_condition() {
 
     local outdir="${REPO_ROOT}/results/graph_benchmark/nelsi_N${n_taxa}_L500_${v_tag}_lba1"
     local launchdir="${REPO_ROOT}/work/gb_nelsi_${v_tag}_N${n_taxa}"
+    local dist_cfg="${launchdir}/distances_override.config"
 
     mkdir -p "${outdir}" "${launchdir}"
-    echo "=== Running NELSI v=${v_val}, N=${n_taxa} (L=500, LBA=1.0, MAFFT L-INS-i, FastME NNI+SPR no -q) ==="
+    printf 'params.distances = [0.5, 1.0, 1.5]\n' > "${dist_cfg}"
+    echo "=== Running NELSI v=${v_val}, N=${n_taxa} (D=[0.5,1.0,1.5], L=500, LBA=1.0, MAFFT L-INS-i, FastME NNI+SPR no -q) ==="
     (
         cd "${launchdir}"
         nextflow run "${REPO_ROOT}/main.nf" \
             -c "${cfg}" \
+            -c "${dist_cfg}" \
             -work-dir "${launchdir}/work" \
             -profile supercomputer \
             --nelsi_v "${v_val}" \
