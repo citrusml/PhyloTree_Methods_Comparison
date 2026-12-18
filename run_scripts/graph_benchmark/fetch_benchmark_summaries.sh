@@ -13,7 +13,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-REMOTE_HOST="${REMOTE_HOST:-citrusml2004@mafftweb}"
+REMOTE_HOST="${REMOTE_HOST:-nigsc}"
 REMOTE_REPO="${REMOTE_REPO:-/lustre10/home/citrusml2004/PhyloTree_Methods_Comparison}"
 
 WITH_BAK=false
@@ -42,7 +42,7 @@ while [ $# -gt 0 ]; do
             echo "  --with-bak  Also fetch benchmark_summary.csv.bak_with_q if present"
             echo "  --dry-run   List matching remote CSVs without downloading"
             echo "  --conds     Fetch only specified condition directory names"
-            echo "Env vars: REMOTE_HOST (default: citrusml2004@mafftweb), REMOTE_REPO"
+            echo "Env vars: REMOTE_HOST (default: nigsc), REMOTE_REPO"
             exit 0
             ;;
         *)
